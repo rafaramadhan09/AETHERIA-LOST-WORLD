@@ -12,7 +12,7 @@ var _level_label: Label
 var _gold_label: Label
 var _weapon_label: Label
 var _message_label: Label
-var _joystick: VirtualJoystick
+var _joystick: AetheriaVirtualJoystick
 var _touch_start := Vector2.ZERO
 var _touch_index := -1
 var _look_tracking := false
@@ -80,7 +80,7 @@ func _build_hud() -> void:
 	_quest_label.custom_minimum_size = Vector2(315, 58)
 	quest_box.add_child(_quest_label)
 
-	_joystick = VirtualJoystick.new()
+	_joystick = AetheriaVirtualJoystick.new()
 	_joystick.anchor_left = 0.0
 	_joystick.anchor_top = 1.0
 	_joystick.anchor_right = 0.0
