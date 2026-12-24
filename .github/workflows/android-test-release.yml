@@ -1,0 +1,77 @@
+name: Android test APK release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Godot export templates
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot "$HOME/.config/"
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.8.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.8.stable "$HOME/.local/share/godot/export_templates/"
+          fi
+
+      - name: Restore stable tester signing key
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ci/android-debug.keystore
+          key: aetheria-android-debug-key-v1
+
+      - name: Create tester signing key when cache is empty
+        shell: bash
+        run: |
+          mkdir -p .ci
+          if [ ! -f .ci/android-debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore .ci/android-debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=AETHERIA Test,O=AETHERIA,C=ID"
+          fi
+
+      - name: Import project and check scripts
+        shell: bash
+        run: godot --headless --path . --editor --quit
+
+      - name: Export Android debug APK
+        shell: bash
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/AETHERIA-LOST-WORLD.apk
+
+      - name: Read game version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(python3 -c 'import json; print(json.load(open("update_manifest.json"))["version"])')"
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish tester Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          name: AETHERIA: LOST WORLD v${{ steps.version.outputs.value }} (Android test)
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: build/AETHERIA-LOST-WORLD.apk
