@@ -1,4 +1,4 @@
-# AETHERIA: LOST WORLD — Game Design v0.1
+# AETHERIA: LOST WORLD — Game Design v0.2
 
 ## High concept
 
@@ -9,6 +9,12 @@ A single-player, third-person anime action-adventure for Android. The world is e
 **Aren Veyr** — young male adventurer with dark blue-black hair, bright cyan eyes, a navy/white outfit, an energy sword, an energy pistol, and Aether abilities.
 
 The playable prototype uses procedural placeholder geometry. The final visual target is stylized anime 3D with a readable silhouette and optimized rig/mesh.
+
+## Class paths
+
+- **Swordmaster:** close-range sword strikes with a balanced Aether Burst.
+- **Arcanist:** ranged Aether bolts and a wider Arcane Nova area attack.
+- The player chooses a starting path before entering Lumeria and can switch between both paths in-game.
 
 ## Combat pillars
 
@@ -45,6 +51,8 @@ Only the village/forest prototype slice is represented in the current project; l
 
 - Android landscape.
 - Third-person follow camera.
+- First-launch class selection screen for Swordmaster and Arcanist.
+- In-game class toggle on the lower-right HUD.
 - Left virtual joystick, right-side camera drag, action buttons on lower-right.
 - Large, readable touch targets.
 - Offline save on device.
