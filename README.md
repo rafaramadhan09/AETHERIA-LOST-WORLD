@@ -2,6 +2,8 @@
 
 Android-first, offline-first 3D anime action-adventure prototype.
 
+**Current build: v0.2.0** — choose Swordmaster or Arcanist before entering Lumeria, switch between classes in-game, explore expanded forest and ancient ruins landmarks, and use the new Aetheria launcher emblem.
+
 ## Open the project
 
 1. Clone this repository or download it using GitHub's **Code → Download ZIP**.
@@ -13,9 +15,12 @@ Android-first, offline-first 3D anime action-adventure prototype.
 
 - Third-person camera and player controller.
 - Virtual joystick and on-screen action controls.
-- Aren Veyr procedural placeholder character.
+- Aren Veyr with first-launch combat-path selection: Swordmaster or Arcanist.
+- Switch between Sword and Mage classes at any time from the in-game HUD.
 - Sword melee, energy pistol, Aether area ability, dodge, and jump.
-- Lumeria village and forest prototype area.
+- Expanded Lumeria village, Whispering Forest, Moonlit Pool, Aether crystals, and ancient ruins landmark.
+- Upgraded atmospheric fog, directional shadows, and mobile-friendly 3D antialiasing.
+- Custom Aetheria launcher icon (classic and adaptive Android artwork).
 - Guardian NPC and first quest: defeat three forest monsters and return for rewards.
 - Basic enemy AI, EXP, Gold, and local save system.
 - Godot 4 Compatibility renderer defaults.
@@ -40,7 +45,7 @@ Core movement, combat, quests, progression, and local saves work offline. Online
 
 ## Current art status
 
-Aren and the environment in this prototype use lightweight procedural meshes. The final polished anime-style character, rig, animations, and art pass are not included yet. The project is a playable foundation, not a finished commercial game or APK.
+Aren and the environment in this prototype use lightweight procedural meshes. The environment is still generated from optimized 3D meshes. A production anime character model, fully rigged animation set, hand-authored material library, and cinematic effects are not included yet. This is an improved playable prototype, not a finished commercial game.
 
 ## Technology
 
@@ -61,10 +66,10 @@ See `docs/GAME_DESIGN.md` and `docs/PERFORMANCE.md` for the design scope and opt
 - Enable the Android **INTERNET** permission when exporting so the version check can reach GitHub.
 ## Android tester APK
 
-A public Android debug APK is available in the **v0.1.0 prerelease**:
+A public Android debug APK is published in the **v0.2.0 prerelease**:
 
-- [Download AETHERIA-LOST-WORLD.apk](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/download/v0.1.0/AETHERIA-LOST-WORLD.apk)
-- [Open the v0.1.0 GitHub Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.1.0)
+- [Download AETHERIA-LOST-WORLD.apk](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/download/v0.2.0/AETHERIA-LOST-WORLD.apk)
+- [Open the v0.2.0 GitHub Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.2.0)
 
 The APK was exported with Godot 4.8 for armeabi-v7a and arm64-v8a. CI verified the project import, Android export, APK archive integrity, and a package size of 55,535,638 bytes (about 53 MiB), below the 200 MiB target.
 
