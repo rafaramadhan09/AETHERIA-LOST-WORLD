@@ -125,10 +125,20 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.value }}
-          name: "AETHERIA: LOST WORLD v${{ steps.version.outputs.value }} (Android test)"
+          name: "AETHERIA: LOST WORLD v${{ steps.version.outputs.value }} — Awakening Update"
           prerelease: true
           make_latest: false
-          generate_release_notes: true
+          body: |
+            ## AETHERIA: LOST WORLD — Awakening Update
+
+            ### What's new
+            - Choose your starting combat path before entering the world.
+            - Switch between Swordmaster and Arcanist at any time during gameplay.
+            - New mage staff, ranged Aether bolts, and Arcane Nova skill.
+            - Expanded Whispering Forest, Moonlit Pool, Aether crystals, and ancient ruins.
+            - Updated atmosphere, lighting, shadows, and the Aetheria Android launcher icon.
+
+            This is a debug-signed Android prototype. Please report device compatibility, controls, and visual issues.
           overwrite_files: true
           fail_on_unmatched_files: true
           files: |
