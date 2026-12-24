@@ -52,7 +52,7 @@ func _on_manifest_loaded(result: int, response_code: int, _headers: PackedString
 
 	var local_version := str(ProjectSettings.get_setting("application/config/version", "0.1.0"))
 	var is_newer := _compare_versions(remote_version, local_version) > 0
-	var is_mandatory := _compare_versions(minimum_version, local_version) > 0
+	var is_mandatory := bool(manifest.get("mandatory", false)) or _compare_versions(minimum_version, local_version) > 0
 
 	if is_newer or is_mandatory:
 		update_available.emit(remote_version, is_mandatory, notes, release_url)
