@@ -19,6 +19,7 @@ var level := 1
 var experience := 0
 var gold := 0
 var current_weapon := "SWORD"
+var current_class := "SWORD"
 var is_dead := false
 
 var _virtual_move := Vector2.ZERO
@@ -26,6 +27,7 @@ var _camera_pivot: Node3D
 var _visual_root: Node3D
 var _sword_visual: Node3D
 var _gun_visual: Node3D
+var _staff_visual: Node3D
 var _attack_cooldown := 0.0
 var _skill_cooldown := 0.0
 var _dodge_time := 0.0
@@ -121,10 +123,10 @@ func jump() -> void:
 func attack() -> void:
 	if is_dead or _attack_cooldown > 0.0:
 		return
-	if current_weapon == "SWORD":
+	if current_class == "SWORD":
 		_melee_attack()
 	else:
-		_shoot()
+		_mage_attack()
 
 func _melee_attack() -> void:
 	_attack_cooldown = 0.48
@@ -144,6 +146,48 @@ func _melee_attack() -> void:
 		action_message.emit("Pedang mengenai sasaran!")
 	else:
 		action_message.emit("Tidak ada musuh dalam jangkauan.")
+
+func _mage_attack() -> void:
+	_attack_cooldown = 0.72
+	var best_target: Node3D = null
+	var best_distance := 18.0
+	var facing := -camera.global_basis.z
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or not enemy.has_method("take_damage"):
+			continue
+		var offset: Vector3 = enemy.global_position + Vector3.UP * 0.7 - camera.global_position
+		var distance := offset.length()
+		if distance < best_distance and distance > 0.01 and facing.dot(offset.normalized()) > 0.58:
+			best_distance = distance
+			best_target = enemy
+	var endpoint := camera.global_position + facing * 18.0
+	if best_target:
+		endpoint = best_target.global_position + Vector3.UP * 0.8
+		best_target.take_damage(22.0)
+		action_message.emit("Aether bolt mengenai sasaran!")
+	else:
+		action_message.emit("Aether bolt dilepaskan.")
+	_spawn_arcane_bolt(endpoint)
+
+func _spawn_arcane_bolt(endpoint: Vector3) -> void:
+	var bolt := MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.16
+	orb.height = 0.32
+	orb.radial_segments = 16
+	orb.rings = 8
+	bolt.mesh = orb
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color("#8af2ff")
+	glow.emission_enabled = true
+	glow.emission = Color("#3bd8ff") * 2.2
+	glow.roughness = 0.12
+	bolt.material_override = glow
+	get_tree().current_scene.add_child(bolt)
+	bolt.global_position = camera.global_position + (-camera.global_basis.z * 0.8)
+	var tween := create_tween()
+	tween.tween_property(bolt, "global_position", endpoint, 0.22)
+	tween.tween_callback(Callable(bolt, "queue_free"))
 
 func _shoot() -> void:
 	_attack_cooldown = 0.32
@@ -167,13 +211,20 @@ func cast_skill() -> void:
 	if is_dead or _skill_cooldown > 0.0:
 		action_message.emit("Aether Burst sedang cooldown.")
 		return
-	_skill_cooldown = 5.5
+	var radius := 5.5
+	var damage := SKILL_DAMAGE
+	if current_class == "MAGE":
+		_skill_cooldown = 6.5
+		radius = 7.5
+		damage = 48.0
+	else:
+		_skill_cooldown = 5.5
 	var hits := 0
 	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(enemy) and enemy is Node3D and global_position.distance_to(enemy.global_position) <= 5.5:
-			enemy.take_damage(SKILL_DAMAGE)
+		if is_instance_valid(enemy) and enemy is Node3D and global_position.distance_to(enemy.global_position) <= radius:
+			enemy.take_damage(damage)
 			hits += 1
-	action_message.emit("Aether Burst! Musuh terkena: %d" % hits)
+	action_message.emit(("Arcane Nova" if current_class == "MAGE" else "Aether Burst") + "! Musuh terkena: %d" % hits)
 
 func dodge() -> void:
 	if is_dead or _dodge_cooldown > 0.0:
@@ -199,16 +250,23 @@ func dodge() -> void:
 	_dodge_time = 0.18
 	_dodge_cooldown = 1.0
 
-func switch_weapon() -> void:
-	current_weapon = "PISTOL" if current_weapon == "SWORD" else "SWORD"
+func set_class_mode(mode: String) -> void:
+	current_class = "MAGE" if mode == "MAGE" else "SWORD"
+	current_weapon = current_class
 	_update_weapon_visuals()
-	weapon_changed.emit(current_weapon)
+	weapon_changed.emit("PENYIHIR" if current_class == "MAGE" else "PEDANG")
+
+func switch_weapon() -> void:
+	set_class_mode("MAGE" if current_class == "SWORD" else "SWORD")
+	action_message.emit("Kelas berganti: " + ("Penyihir" if current_class == "MAGE" else "Pedang"))
 
 func _update_weapon_visuals() -> void:
 	if _sword_visual:
-		_sword_visual.visible = current_weapon == "SWORD"
+		_sword_visual.visible = current_class == "SWORD"
 	if _gun_visual:
-		_gun_visual.visible = current_weapon == "PISTOL"
+		_gun_visual.visible = false
+	if _staff_visual:
+		_staff_visual.visible = current_class == "MAGE"
 
 func receive_damage(amount: float) -> void:
 	if is_dead:
@@ -278,6 +336,18 @@ func _build_character_visual() -> void:
 	_visual_root.add_child(_gun_visual)
 	_add_box(_gun_visual, "GunBody", Vector3(0.43, 1.0, -0.1), Vector3(0.14, 0.16, 0.34), Color("#273a5b"))
 	_add_box(_gun_visual, "GunGlow", Vector3(0.43, 1.08, -0.18), Vector3(0.08, 0.045, 0.2), Color("#5fe4ff"))
+	_staff_visual = Node3D.new()
+	_staff_visual.name = "AetherStaff"
+	_visual_root.add_child(_staff_visual)
+	_add_box(_staff_visual, "StaffWood", Vector3(-0.48, 1.0, 0.0), Vector3(0.075, 1.22, 0.075), Color("#6b4b3b"))
+	_add_box(_staff_visual, "StaffTrim", Vector3(-0.48, 1.56, 0.0), Vector3(0.13, 0.12, 0.13), Color("#d9c18a"))
+	var staff_orb := _add_sphere(_staff_visual, "AetherOrb", Vector3(-0.48, 1.72, 0.0), Vector3(0.12, 0.15, 0.12), Color("#73e8ff"))
+	var orb_material := StandardMaterial3D.new()
+	orb_material.albedo_color = Color("#73e8ff")
+	orb_material.emission_enabled = true
+	orb_material.emission = Color("#37c9ee") * 1.6
+	orb_material.roughness = 0.16
+	staff_orb.material_override = orb_material
 
 func _animate_visual(delta: float, moving: bool) -> void:
 	if not _visual_root:
