@@ -8,6 +8,7 @@ func save_game(player: Node, quest_started: bool, quest_completed: bool, kills: 
 	config.set_value("player", "experience", player.experience)
 	config.set_value("player", "gold", player.gold)
 	config.set_value("player", "hp", player.hp)
+	config.set_value("player", "player_class", player.current_class)
 	config.set_value("player", "x", player.global_position.x)
 	config.set_value("player", "y", player.global_position.y)
 	config.set_value("player", "z", player.global_position.z)
@@ -32,6 +33,7 @@ func load_game(player: Node) -> Dictionary:
 	)
 	return {
 		"found": true,
+		"player_class": str(config.get_value("player", "player_class", "SWORD")),
 		"quest_started": bool(config.get_value("quest", "started", false)),
 		"quest_completed": bool(config.get_value("quest", "completed", false)),
 		"kills": int(config.get_value("quest", "kills", 0))
