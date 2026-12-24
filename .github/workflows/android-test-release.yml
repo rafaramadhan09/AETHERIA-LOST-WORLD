@@ -1,4 +1,4 @@
-name: AETHERIA Android test APK
+name: "AETHERIA Android test APK"
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
   android-debug:
     name: Validate and export Android APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     container:
       image: barichello/godot-ci:4.8
     steps:
@@ -27,26 +27,64 @@ jobs:
         with:
           lfs: true
 
-      - name: Setup Godot export templates
+      - name: Setup Godot export templates and Android SDK settings
+        shell: bash
         run: |
-          mkdir -v -p ~/.local/share/godot/export_templates/
-          mkdir -v -p ~/.config/
-          mv /root/.config/godot ~/.config/godot
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mkdir -p "$HOME/.config/godot"
+          cp -a /root/.config/godot/. "$HOME/.config/godot/"
+          cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable/." "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          test -f /root/debug.keystore
+          test -d /usr/lib/android-sdk
+          java -version
+          godot --version
 
       - name: Import project and validate GDScript
-        run: godot --headless --verbose --editor --quit
+        shell: bash
+        run: |
+          set -euxo pipefail
+          godot --headless --verbose --path "$PROJECT_PATH" --editor --quit
 
       - name: Export Android debug APK
+        shell: bash
         run: |
-          mkdir -v -p build/android
+          set -euxo pipefail
+          mkdir -p build/android
           EXPORT_DIR="$(readlink -f build)"
-          cd "$PROJECT_PATH"
-          godot --headless --verbose --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk"
+          godot --headless --verbose --path "$PROJECT_PATH" --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk"
           test -s "$EXPORT_DIR/android/$EXPORT_NAME.apk"
+
+      - name: Validate APK and size budget
+        id: apk
+        shell: bash
+        run: |
+          set -euxo pipefail
+          APK="build/android/$EXPORT_NAME.apk"
+          unzip -t "$APK"
+          APK_SIZE="$(stat -c%s "$APK")"
+          MAX_SIZE="$((200 * 1024 * 1024))"
+          echo "size_bytes=$APK_SIZE" >> "$GITHUB_OUTPUT"
+          echo "size_mb=$(( (APK_SIZE + 1048575) / 1048576 ))" >> "$GITHUB_OUTPUT"
+          if [ "$APK_SIZE" -gt "$MAX_SIZE" ]; then
+            echo "APK is larger than the 200 MiB target: $APK_SIZE bytes"
+            exit 1
+          fi
+          sha256sum "$APK" > "$APK.sha256"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIA-LOST-WORLD-Android-APK
+          path: |
+            build/android/AETHERIA-LOST-WORLD.apk
+            build/android/AETHERIA-LOST-WORLD.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Read game version
         id: version
+        shell: bash
         run: |
           VERSION="$(python3 -c 'import json; print(json.load(open("update_manifest.json"))["version"])')"
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
@@ -55,10 +93,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.value }}
-          name: AETHERIA: LOST WORLD v${{ steps.version.outputs.value }} (Android test)
+          name: "AETHERIA: LOST WORLD v${{ steps.version.outputs.value }} (Android test)"
           prerelease: true
           make_latest: false
           generate_release_notes: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: build/android/AETHERIA-LOST-WORLD.apk
+          files: |
+            build/android/AETHERIA-LOST-WORLD.apk
+            build/android/AETHERIA-LOST-WORLD.apk.sha256
