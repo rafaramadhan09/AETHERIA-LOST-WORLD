@@ -1,0 +1,27 @@
+config_version=5
+
+[application]
+config/name="AETHERIA: LOST WORLD"
+config/description="Lightweight offline-first anime action RPG prototype for Android."
+run/main_scene="res://scenes/main.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+
+[autoload]
+SaveSystem="*res://scripts/save_system.gd"
+OnlineService="*res://scripts/online_service.gd"
+
+[physics]
+3d/default_gravity=9.8
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/default_filters/anisotropic_filtering_level=2
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=1024
