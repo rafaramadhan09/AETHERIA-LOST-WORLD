@@ -205,6 +205,28 @@ func show_message(message: String) -> void:
 		return
 	_message_label.text = message
 
+func show_update_prompt(version: String, mandatory: bool, notes: String, release_url: String) -> void:
+	if not release_url.begins_with("https://github.com/"):
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "UPDATE TERSEDIA"
+	dialog.dialog_text = "AETHERIA versi %s sudah tersedia.\n\n%s\n\n%s" % [
+		version,
+		notes,
+		"Update ini wajib dipasang." if mandatory else "Kamu bisa memperbarui sekarang atau nanti."
+	]
+	dialog.ok_button_text = "BUKA HALAMAN UPDATE"
+	dialog.cancel_button_text = "NANTI"
+	add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		OS.shell_open(release_url)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(func() -> void:
+		dialog.queue_free()
+	)
+	dialog.popup_centered()
+
 func _input(event: InputEvent) -> void:
 	if not player:
 		return
