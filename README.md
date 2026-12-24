@@ -50,3 +50,13 @@ Aren and the environment in this prototype use lightweight procedural meshes. Th
 - Optional future backend: Laravel (PHP) + MySQL
 
 See `docs/GAME_DESIGN.md` and `docs/PERFORMANCE.md` for the design scope and optimization plan.
+
+## In-game update checker
+
+- The game checks `update_manifest.json` on startup when an internet connection is available.
+- When a newer version is published, an in-game dialog opens the GitHub Releases page.
+- Set `version` in `project.godot` for each build, then update `version`, `minimum_supported_version`, and `notes` in `update_manifest.json`.
+- To require a newer minimum version, raise `minimum_supported_version`. The dialog will mark that update as mandatory.
+- The game does not silently replace its APK. Android must confirm installation of an update package.
+- Enable the Android **INTERNET** permission when exporting so the version check can reach GitHub.
+- A GitHub Release and installable APK have not been published yet; this repository currently contains the Godot source prototype.
