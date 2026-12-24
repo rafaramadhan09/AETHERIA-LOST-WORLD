@@ -154,7 +154,7 @@ func _create_character_select() -> void:
 	note.add_theme_color_override("font_color", Color("#9eb3c6"))
 	content.add_child(note)
 	var footer := Label.new()
-	footer.text = "AETHERIA: LOST WORLD     •     VERSION 0.2.0"
+	footer.text = "AETHERIA: LOST WORLD     •     VERSION 0.3.0"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_theme_font_size_override("font_size", 12)
 	footer.add_theme_color_override("font_color", Color("#5e8099"))
