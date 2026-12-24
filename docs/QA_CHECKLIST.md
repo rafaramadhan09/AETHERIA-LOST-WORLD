@@ -7,6 +7,14 @@
 - [x] Dodge direction follows the camera-relative movement direction.
 - [x] Update manifest is checked over HTTPS; update installation is delegated to Android.
 
+## v0.2.0 changes to validate
+- [ ] Confirm first launch opens class selection before the world.
+- [ ] Select Swordmaster, enter Lumeria, and verify sword melee and Aether Burst.
+- [ ] Switch to Arcanist in-game and verify staff appearance, ranged Aether bolts, and Arcane Nova.
+- [ ] Switch back to Swordmaster and confirm class label and visuals update.
+- [ ] Confirm selected class persists after saving and relaunching.
+- [ ] Verify the new Android launcher icon on a physical device.
+
 ## Runtime tests still required
 - [ ] Open the project in Godot 4.8 and confirm there are no parser or resource errors.
 - [ ] Run the main scene and verify the player lands on the ground and camera collision behaves.
@@ -20,11 +28,11 @@
 
 ## Current test status
 
-Completed in GitHub Actions run [#14](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/actions/runs/51603006575):
+The v0.1.0 baseline was built in [GitHub Actions run #14](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/actions/runs/51603006575). The v0.2.0 build will be verified by the workflow triggered by this update.
 - [x] Godot 4.8 headless editor import and GDScript validation.
 - [x] Android debug APK export for armeabi-v7a and arm64-v8a.
 - [x] APK ZIP integrity check.
 - [x] APK size check: 55,535,638 bytes (about 53 MiB), below the 200 MiB target.
-- [x] APK and SHA-256 file uploaded to the public [v0.1.0 tester Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.1.0).
+- [x] APK and SHA-256 file uploaded to the public [v0.1.0 baseline Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.1.0).
 
 Not yet verified on a physical Android device: main scene startup, touch controls, complete quest/combat loop, save/reload, FPS, memory, thermals, and long-session stability. The release is a debug-signed prototype APK; do not treat the unchecked device tests as passed or the prototype as a finished commercial game.
