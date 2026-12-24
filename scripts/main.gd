@@ -32,6 +32,8 @@ func _ready() -> void:
 	_update_quest_text()
 	if hud:
 		hud.show_message("Selamat datang di Lumeria!")
+	UpdateChecker.update_available.connect(_on_update_available)
+	UpdateChecker.check_for_updates()
 
 func _process(delta: float) -> void:
 	message_timer = maxf(0.0, message_timer - delta)
@@ -199,6 +201,10 @@ func _on_player_died() -> void:
 func _on_player_stats_changed() -> void:
 	if player.is_dead and hud:
 		hud.show_message("Aren tumbang. Tekan INTERAKSI untuk kembali ke desa.")
+
+func _on_update_available(version: String, mandatory: bool, notes: String, release_url: String) -> void:
+	if hud:
+		hud.show_update_prompt(version, mandatory, notes, release_url)
 
 func _save_progress() -> void:
 	SaveSystem.save_game(player, quest_started, quest_completed, enemy_kills)
