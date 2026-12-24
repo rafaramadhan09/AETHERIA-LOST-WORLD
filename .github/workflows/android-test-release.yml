@@ -39,6 +39,9 @@ jobs:
           test -d /usr/lib/android-sdk
           java -version
           godot --version
+          echo "HOME=$HOME"
+          ls -la "$HOME/.config/godot"
+          grep -E 'export/android/(android_sdk_path|java_sdk_path|debug_keystore)' "$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres" || true
 
       - name: Import project and validate GDScript
         shell: bash
@@ -49,11 +52,29 @@ jobs:
       - name: Export Android debug APK
         shell: bash
         run: |
-          set -euxo pipefail
+          set -uo pipefail
           mkdir -p build/android
           EXPORT_DIR="$(readlink -f build)"
-          godot --headless --verbose --path "$PROJECT_PATH" --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk"
+          LOG="build/android/export.log"
+          set +e
+          godot --headless --verbose --path "$PROJECT_PATH" --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk" 2>&1 | tee "$LOG"
+          GODOT_STATUS=${PIPESTATUS[0]}
+          set -e
+          echo "Godot export exit code: $GODOT_STATUS"
+          tail -n 160 "$LOG" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GODOT_STATUS" -ne 0 ]; then
+            exit "$GODOT_STATUS"
+          fi
           test -s "$EXPORT_DIR/android/$EXPORT_NAME.apk"
+
+      - name: Upload Android export log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIA-Android-export-log-${{ github.run_number }}
+          path: build/android/export.log
+          if-no-files-found: warn
+          retention-days: 5
 
       - name: Validate APK and size budget
         id: apk
