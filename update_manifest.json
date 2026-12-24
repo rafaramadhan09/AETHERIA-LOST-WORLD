@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
-  "minimum_supported_version": "0.1.0",
+  "version": "0.2.0",
+  "minimum_supported_version": "0.2.0",
   "mandatory": false,
   "release_url": "https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases",
-  "notes": "Versi prototype awal AETHERIA: LOST WORLD."
+  "notes": "Update 0.2.0: pemilihan kelas sebelum bermain, pergantian Pedang/Penyihir di dalam game, area hutan dan reruntuhan baru, pencahayaan diperbarui, serta ikon aplikasi Aetheria."
 }
