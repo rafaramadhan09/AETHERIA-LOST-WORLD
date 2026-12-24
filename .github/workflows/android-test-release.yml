@@ -117,7 +117,8 @@ jobs:
         id: version
         shell: bash
         run: |
-          VERSION="$(python3 -c 'import json; print(json.load(open("update_manifest.json"))["version"])')"
+          VERSION="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' update_manifest.json | head -n 1)"
+          test -n "$VERSION"
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Publish tester Release
