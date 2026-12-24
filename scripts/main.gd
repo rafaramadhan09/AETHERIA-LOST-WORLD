@@ -1,6 +1,5 @@
 extends Node3D
 
-const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const HUD_SCRIPT := preload("res://scripts/hud.gd")
 
 @onready var world_root: Node3D = $World
@@ -122,9 +121,8 @@ func _build_quest_npc() -> void:
 func _spawn_enemies() -> void:
 	var positions := [Vector3(-13, 0.1, -23), Vector3(-18, 0.1, -30), Vector3(-5, 0.1, -34), Vector3(13, 0.1, -27), Vector3(19, 0.1, -37)]
 	for i in range(positions.size()):
-		var enemy = CharacterBody3D.new()
+		var enemy := AetheriaEnemy.new()
 		enemy.name = "ForestWisp_%02d" % (i + 1)
-		enemy.set_script(ENEMY_SCRIPT)
 		enemy.position = positions[i]
 		enemy.max_hp = 55.0 if i < 4 else 85.0
 		enemy.move_speed = 2.1 if i < 4 else 2.7
@@ -162,6 +160,12 @@ func interact() -> void:
 		return
 	if not quest_started:
 		quest_started = true
+		enemy_kills = 0
+		# Refresh the forest enemies so the quest can always be completed,
+		# even if the player defeated some before accepting the quest.
+		for old_enemy in get_tree().get_nodes_in_group("enemies"):
+			old_enemy.queue_free()
+		_spawn_enemies()
 		hud.show_message("Misi dimulai: kalahkan 3 monster di hutan!")
 	elif enemy_kills >= enemies_required:
 		quest_completed = true
@@ -174,8 +178,8 @@ func interact() -> void:
 	_update_quest_text()
 
 func _on_enemy_defeated(_enemy: Node3D) -> void:
-	enemy_kills += 1
 	if quest_started and not quest_completed:
+		enemy_kills += 1
 		player.gain_experience(35)
 		player.add_gold(25)
 		hud.set_enemy_count(enemy_kills, enemies_required)
@@ -184,6 +188,7 @@ func _on_enemy_defeated(_enemy: Node3D) -> void:
 		_update_quest_text()
 		_save_progress()
 	else:
+		# Optional combat before accepting the quest does not consume quest progress.
 		player.gain_experience(15)
 		player.add_gold(10)
 
