@@ -2,41 +2,35 @@
 
 Android-first, offline-first 3D anime action-adventure prototype.
 
-## Download the project source
+## Open the project
 
-Download the complete Godot project archive: [AETHERIA-LOST-WORLD-v0.1.zip](./AETHERIA-LOST-WORLD-v0.1.zip)
+1. Clone this repository or download it using GitHub's **Code → Download ZIP**.
+2. Open Godot Project Manager.
+3. Choose **Import** and select this repository folder (the folder containing `project.godot`).
+4. Open the project and run the main scene.
 
-Extract the archive, then import the folder containing `project.godot` using Godot Project Manager.
+## Prototype features
 
-## Prototype contents
-
-- Third-person camera and player controller
-- Touch joystick and on-screen action controls
-- Aren Veyr procedural placeholder character
-- Sword melee, energy pistol, Aether area ability, dodge, and jump
-- Lumeria village and forest prototype area
-- Guardian NPC and first quest
-- Basic enemy AI, EXP, Gold, and local save system
-- Godot 4 Compatibility renderer defaults
+- Third-person camera and player controller.
+- Virtual joystick and on-screen action controls.
+- Aren Veyr procedural placeholder character.
+- Sword melee, energy pistol, Aether area ability, dodge, and jump.
+- Lumeria village and forest prototype area.
+- Guardian NPC and first quest: defeat three forest monsters and return for rewards.
+- Basic enemy AI, EXP, Gold, and local save system.
+- Godot 4 Compatibility renderer defaults.
 
 ## Requirements
 
-- Godot 4.x (Godot 4.3+ recommended)
-- For Android export: Android SDK, compatible JDK, and Godot Android export templates
-
-## Run
-
-1. Clone or download this repository.
-2. Extract the source ZIP if you downloaded the archive.
-3. Import the folder containing `project.godot` into Godot.
-4. Run the main scene.
+- Godot 4.x (Godot 4.3+ recommended).
+- For Android export: Android SDK, compatible JDK, and Godot Android export templates.
 
 ## Mobile performance targets
 
-- Android landscape
-- Compatibility renderer
-- Initial APK budget: **at most 200 MB**
-- Initial performance goal: stable 30 FPS on target Android phones
+- Android landscape.
+- Compatibility renderer.
+- Initial APK budget: **at most 200 MB**.
+- Initial performance goal: stable 30 FPS on target Android phones.
 
 These are development targets, not measured results. APK size and FPS must be verified after export and testing on real devices.
 
