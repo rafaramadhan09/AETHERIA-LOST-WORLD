@@ -1,65 +1,45 @@
 name: Android test APK release
+on: push
 
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+env:
+  GODOT_VERSION: "4.8"
+  EXPORT_NAME: AETHERIA-LOST-WORLD
+  PROJECT_PATH: .
 
 permissions:
   contents: write
 
 jobs:
-  build-android:
+  android-debug:
+    name: Export Android tester APK
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Prepare Godot export templates
-        shell: bash
-        run: |
-          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot "$HOME/.config/"
-          fi
-          if [ -d /root/.local/share/godot/export_templates/4.8.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.8.stable "$HOME/.local/share/godot/export_templates/"
-          fi
-
-      - name: Restore stable tester signing key
-        uses: actions/cache@v4
         with:
-          path: ${{ github.workspace }}/.ci/android-debug.keystore
-          key: aetheria-android-debug-key-v1
+          lfs: true
 
-      - name: Create tester signing key when cache is empty
-        shell: bash
+      - name: Setup Godot Android export templates
         run: |
-          mkdir -p .ci
-          if [ ! -f .ci/android-debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore .ci/android-debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=AETHERIA Test,O=AETHERIA,C=ID"
-          fi
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
       - name: Import project and check scripts
-        shell: bash
-        run: godot --headless --path . --editor --quit
+        run: godot --headless --verbose --editor --quit
 
       - name: Export Android debug APK
-        shell: bash
         run: |
-          mkdir -p build
-          godot --headless --path . --export-debug "Android" build/AETHERIA-LOST-WORLD.apk
+          mkdir -v -p build/android
+          EXPORT_DIR="$(readlink -f build)"
+          cd "$PROJECT_PATH"
+          godot --headless --verbose --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk"
 
       - name: Read game version
         id: version
-        shell: bash
         run: |
           VERSION="$(python3 -c 'import json; print(json.load(open("update_manifest.json"))["version"])')"
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
@@ -74,4 +54,4 @@ jobs:
           generate_release_notes: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: build/AETHERIA-LOST-WORLD.apk
+          files: build/android/AETHERIA-LOST-WORLD.apk
