@@ -59,4 +59,13 @@ See `docs/GAME_DESIGN.md` and `docs/PERFORMANCE.md` for the design scope and opt
 - To require a newer minimum version, raise `minimum_supported_version`. The dialog will mark that update as mandatory.
 - The game does not silently replace its APK. Android must confirm installation of an update package.
 - Enable the Android **INTERNET** permission when exporting so the version check can reach GitHub.
-- A GitHub Release and installable APK have not been published yet; this repository currently contains the Godot source prototype.
+## Android tester APK
+
+A public Android debug APK is available in the **v0.1.0 prerelease**:
+
+- [Download AETHERIA-LOST-WORLD.apk](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/download/v0.1.0/AETHERIA-LOST-WORLD.apk)
+- [Open the v0.1.0 GitHub Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.1.0)
+
+The APK was exported with Godot 4.8 for armeabi-v7a and arm64-v8a. CI verified the project import, Android export, APK archive integrity, and a package size of 55,535,638 bytes (about 53 MiB), below the 200 MiB target.
+
+This is a **debug-signed prototype build**, not a production-signed final game. Startup and gameplay on a physical Android device, touch controls, frame rate, thermals, and long-session stability still require device testing.
