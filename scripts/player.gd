@@ -178,10 +178,21 @@ func cast_skill() -> void:
 func dodge() -> void:
 	if is_dead or _dodge_cooldown > 0.0:
 		return
-	var direction := Vector3(_virtual_move.x, 0.0, _virtual_move.y)
-	if direction.length() < 0.1:
-		direction = Vector3(0.0, 0.0, -1.0)
-		direction = global_basis * direction
+	var move_input := _virtual_move
+	var keyboard_move := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if keyboard_move.length() > move_input.length():
+		move_input = keyboard_move
+	var direction := Vector3.ZERO
+	if move_input.length() >= 0.1:
+		var camera_forward := -_camera_pivot.global_basis.z
+		camera_forward.y = 0.0
+		camera_forward = camera_forward.normalized()
+		var camera_right := _camera_pivot.global_basis.x
+		camera_right.y = 0.0
+		camera_right = camera_right.normalized()
+		direction = (camera_right * move_input.x) + (camera_forward * -move_input.y)
+	else:
+		direction = -global_basis.z
 	direction.y = 0.0
 	direction = direction.normalized()
 	_dash_velocity = direction * 11.5
