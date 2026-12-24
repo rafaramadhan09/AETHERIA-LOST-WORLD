@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071326"/><stop offset=".55" stop-color="#12324d"/><stop offset="1" stop-color="#050a16"/></linearGradient>
+ <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9bf7ff"/><stop offset="1" stop-color="#368acb"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c9"/><stop offset=".5" stop-color="#d5aa65"/><stop offset="1" stop-color="#88603a"/></linearGradient>
+ <radialGradient id="aura"><stop offset="0" stop-color="#62e8ff" stop-opacity=".45"/><stop offset="1" stop-color="#62e8ff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="250" r="206" fill="url(#aura)"/>
+<circle cx="256" cy="250" r="188" fill="none" stroke="url(#gold)" stroke-width="8"/>
+<circle cx="256" cy="250" r="172" fill="none" stroke="#6ddff1" stroke-width="2" opacity=".5"/>
+<path d="M256 64 277 121 336 91 314 151 380 163 324 203 373 251 309 255 321 322 264 286 229 349 221 282 157 301 194 245 135 208 203 195 183 132 239 160Z" fill="#8beeff" opacity=".12"/>
+<path d="M258 102 287 207 269 309 242 309 225 207Z" fill="url(#blade)" stroke="#e6ffff" stroke-width="5"/>
+<path d="M256 113 264 210 254 286 247 210Z" fill="#fff" opacity=".8"/>
+<path d="M181 282 Q256 319 331 282 L319 308 Q256 349 193 308Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="4"/>
+<path d="M242 300 270 300 285 373 256 410 227 373Z" fill="#d8ad66" stroke="#fff0c8" stroke-width="4"/>
+<path d="M256 325 271 371 256 395 241 371Z" fill="#102d4a"/>
+<path d="M256 80 272 116 256 145 240 116Z" fill="#f5ffff"/>
+<g fill="#d8faff" opacity=".9"><circle cx="128" cy="188" r="5"/><circle cx="380" cy="205" r="4"/><circle cx="141" cy="342" r="4"/><circle cx="365" cy="355" r="5"/></g>
+<path d="M92 421 Q256 453 420 421" fill="none" stroke="#6bdff0" stroke-width="3" opacity=".55"/>
+</svg>
