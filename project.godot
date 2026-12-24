@@ -2,7 +2,8 @@ config_version=5
 
 [application]
 config/name="AETHERIA: LOST WORLD"
-config/version="0.1.0"
+config/version="0.2.0"
+config/icon="res://assets/aetheria_icon.svg"
 config/description="Lightweight offline-first anime action RPG prototype for Android."
 run/main_scene="res://scenes/main.tscn"
 
@@ -26,5 +27,5 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/default_filters/use_nearest_mipmap_filter=false
 textures/default_filters/anisotropic_filtering_level=2
-anti_aliasing/quality/msaa_3d=0
-lights_and_shadows/directional_shadow/size=1024
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=2048
