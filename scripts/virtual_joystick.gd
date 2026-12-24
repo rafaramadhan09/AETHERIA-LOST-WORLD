@@ -1,5 +1,5 @@
 extends Control
-class_name VirtualJoystick
+class_name AetheriaVirtualJoystick
 
 signal value_changed(value: Vector2)
 
