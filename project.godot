@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="AETHERIA: LOST WORLD"
+config/version="0.1.0"
 config/description="Lightweight offline-first anime action RPG prototype for Android."
 run/main_scene="res://scenes/main.tscn"
 
@@ -14,6 +15,7 @@ window/stretch/mode="canvas_items"
 [autoload]
 SaveSystem="*res://scripts/save_system.gd"
 OnlineService="*res://scripts/online_service.gd"
+UpdateChecker="*res://scripts/update_checker.gd"
 
 [physics]
 3d/default_gravity=9.8
