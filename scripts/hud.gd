@@ -106,7 +106,7 @@ func _build_hud() -> void:
 	action_box.add_theme_constant_override("v_separation", 8)
 	add_child(action_box)
 	_add_action_button(action_box, "SERANG", Callable(self, "_on_attack"), Color("#b74e55"))
-	_add_action_button(action_box, "GANTI", Callable(self, "_on_switch"), Color("#4f789e"))
+	_add_action_button(action_box, "GANTI KELAS", Callable(self, "_on_switch"), Color("#4f789e"))
 	_add_action_button(action_box, "AETHER", Callable(self, "_on_skill"), Color("#4b82bd"))
 	_add_action_button(action_box, "DODGE", Callable(self, "_on_dodge"), Color("#4b947e"))
 	_add_action_button(action_box, "LOMPAT", Callable(self, "_on_jump"), Color("#7f6aa5"))
@@ -122,7 +122,7 @@ func _build_hud() -> void:
 	_weapon_label.offset_top = -55
 	_weapon_label.offset_bottom = -25
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_weapon_label.text = "SENJATA: SWORD"
+	_weapon_label.text = "KELAS: PEDANG"
 	add_child(_weapon_label)
 
 	_message_label = Label.new()
@@ -198,7 +198,7 @@ func refresh_stats() -> void:
 	_gold_label.text = "GOLD %d" % player.gold
 
 func _on_weapon_changed(weapon_name: String) -> void:
-	_weapon_label.text = "SENJATA: " + weapon_name
+	_weapon_label.text = "KELAS: " + weapon_name
 
 func show_message(message: String) -> void:
 	if not _message_label:
