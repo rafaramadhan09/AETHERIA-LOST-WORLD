@@ -215,11 +215,11 @@ func _setup_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("#a9c6d1")
-	environment.fog_density = 0.006
+	environment.fog_density = 0.0035
 	environment.adjustment_enabled = true
 	environment.adjustment_brightness = 1.04
 	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.08
+	environment.adjustment_saturation = 1.14
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color("#3974a7")
@@ -234,10 +234,11 @@ func _setup_environment() -> void:
 	$WorldEnvironment.environment = environment
 
 func _build_world() -> void:
-	_add_static_box(world_root, "Ground", Vector3(0, -0.55, -8), Vector3(160, 1, 160), Color("#6e9b70"))
-	_add_static_box(world_root, "VillagePath", Vector3(0, 0.015, -1), Vector3(5.0, 0.04, 25.0), Color("#b9a47c"))
-	_add_static_box(world_root, "NorthPath", Vector3(0, 0.02, -20), Vector3(3.0, 0.05, 24.0), Color("#aa9875"))
-	_add_static_box(world_root, "WestPath", Vector3(-7, 0.02, -18), Vector3(13.0, 0.05, 2.4), Color("#aa9875"))
+	# A much larger walkable continent: Lumeria at the south, with four distant regions.
+	_add_static_box(world_root, "WorldGround", Vector3(0, -0.55, -285), Vector3(600, 1, 680), Color("#718f70"))
+	_add_static_box(world_root, "VillagePath", Vector3(0, 0.015, -1), Vector3(5.0, 0.04, 25.0), Color("#c1aa80"))
+	_add_static_box(world_root, "NorthPath", Vector3(0, 0.02, -20), Vector3(3.0, 0.05, 24.0), Color("#b6a17e"))
+	_add_static_box(world_root, "WestPath", Vector3(-7, 0.02, -18), Vector3(13.0, 0.05, 2.4), Color("#b6a17e"))
 	_add_house(Vector3(-7.2, 0, 0.5), Color("#e5d5b2"), Color("#8d6471"))
 	_add_house(Vector3(7.2, 0, -1.5), Color("#d9e3d5"), Color("#617f94"))
 	_add_house(Vector3(-7.0, 0, 8.0), Color("#e8d7c6"), Color("#9e8060"))
@@ -245,24 +246,116 @@ func _build_world() -> void:
 	_add_well(Vector3(0, 0, -3.5))
 	_add_sign(Vector3(0, 0, -11))
 
-	for i in range(48):
-		var x := -42.0 + float((i * 19) % 85)
-		var z := -19.0 - float((i * 13) % 55)
+	# A continuous road guides the player from the village into the continent.
+	_add_box_visual(world_root, "RoadForest", Vector3(0, -0.015, -92), Vector3(4.2, 0.025, 145), Color("#b9a17b"))
+	_add_box_visual(world_root, "RoadMoonlake", Vector3(52, -0.012, -170), Vector3(118, 0.025, 3.5), Color("#b9a17b"))
+	_add_box_visual(world_root, "RoadFrostfall", Vector3(-55, -0.012, -335), Vector3(120, 0.025, 3.5), Color("#b9a17b"))
+	_add_box_visual(world_root, "RoadEmberfall", Vector3(75, -0.012, -470), Vector3(125, 0.025, 3.5), Color("#b9a17b"))
+
+	for i in range(42):
+		var x := -40.0 + float((i * 19) % 81)
+		var z := -22.0 - float((i * 13) % 58)
 		if absf(x) < 9.0 and z > -27.0:
 			continue
-		_add_tree(Vector3(x, 0, z), 0.85 + float(i % 4) * 0.12)
-
-	for i in range(9):
-		var x := -48.0 + float(i) * 12.0
-		_add_mountain(Vector3(x, 0, -48.0 - float(i % 3) * 3.0), 8.0 + float(i % 3) * 2.0)
+		_add_tree(Vector3(x, 0, z), 0.82 + float(i % 4) * 0.12)
 
 	for i in range(12):
-		var rock_x := -18.0 + float((i * 13) % 37)
-		var rock_z := -14.0 - float((i * 7) % 30)
+		var x := -48.0 + float(i) * 12.0
+		_add_mountain(Vector3(x, 0, -55.0 - float(i % 3) * 5.0), 10.0 + float(i % 3) * 2.0)
+
+	for i in range(16):
+		var rock_x := -25.0 + float((i * 13) % 51)
+		var rock_z := -14.0 - float((i * 7) % 40)
 		_add_rock(Vector3(rock_x, 0, rock_z), 0.55 + float(i % 3) * 0.25)
 
 	_build_ancient_ruins()
 	_build_aether_grove()
+	_build_expanded_regions()
+
+func _build_expanded_regions() -> void:
+	# Region floor palettes create broad scenic transitions across the continent.
+	_add_box_visual(world_root, "WhisperingForestGround", Vector3(-5, -0.025, -145), Vector3(174, 0.035, 210), Color("#638a65"))
+	_add_box_visual(world_root, "MoonlitShoreGround", Vector3(125, -0.023, -218), Vector3(155, 0.035, 172), Color("#668d83"))
+	_add_box_visual(world_root, "FrostfallGround", Vector3(-150, -0.021, -405), Vector3(175, 0.04, 156), Color("#a3b8ba"))
+	_add_box_visual(world_root, "EmberfallGround", Vector3(155, -0.019, -520), Vector3(170, 0.04, 128), Color("#887b6e"))
+
+	# Forest canopy and woodland clearings.
+	for i in range(118):
+		var x := -91.0 + float((i * 47) % 183)
+		var z := -72.0 - float((i * 61) % 190)
+		if absf(x) < 8.0 and z > -130.0:
+			continue
+		_add_tree(Vector3(x, 0, z), 0.72 + float(i % 5) * 0.12)
+
+	# Moonlit lake, shoreline stones and Aether crystals.
+	var lake := MeshInstance3D.new()
+	lake.name = "MoonlitLake"
+	var lake_mesh := PlaneMesh.new()
+	lake_mesh.size = Vector2(65, 43)
+	lake.mesh = lake_mesh
+	lake.position = Vector3(128, 0.025, -220)
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.12, 0.39, 0.52, 0.86)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.metallic = 0.32
+	water.roughness = 0.14
+	water.emission_enabled = true
+	water.emission = Color("#164f67") * 0.28
+	lake.material_override = water
+	world_root.add_child(lake)
+	for i in range(22):
+		var angle := TAU * float(i) / 22.0
+		var shore := Vector3(128 + cos(angle) * 37.0, 0, -220 + sin(angle) * 25.0)
+		_add_rock(shore, 0.7 + float(i % 3) * 0.22)
+	for i in range(9):
+		var crystal_pos := Vector3(88.0 + float(i % 3) * 31.0, 0, -180.0 - float(i / 3) * 28.0)
+		_add_crystal(world_root, crystal_pos, Color("#76e7f6") if i % 2 == 0 else Color("#b79aff"), 1.0 + float(i % 3) * 0.35)
+
+	# Frostfall Ridge is a snowy highland framed by distant peaks.
+	for i in range(11):
+		var px := -235.0 + float(i) * 17.0
+		var pz := -455.0 - float(i % 3) * 17.0
+		_add_mountain(Vector3(px, 0, pz), 18.0 + float(i % 4) * 4.0)
+	for i in range(28):
+		var x := -224.0 + float((i * 31) % 150)
+		var z := -365.0 - float((i * 23) % 95)
+		_add_rock(Vector3(x, 0, z), 0.55 + float(i % 4) * 0.28)
+	for i in range(10):
+		var x := -198.0 + float(i) * 12.0
+		_add_crystal(world_root, Vector3(x, 0, -408.0 - float(i % 2) * 18.0), Color("#9de8f3"), 1.2 + float(i % 3) * 0.25)
+
+	# Emberfall is a warm volcanic ruin district.
+	for i in range(8):
+		var x := 95.0 + float(i) * 17.0
+		_add_mountain(Vector3(x, 0, -555.0 - float(i % 2) * 10.0), 15.0 + float(i % 3) * 3.0)
+	for i in range(12):
+		var x := 92.0 + float((i * 29) % 134)
+		var z := -492.0 - float((i * 17) % 72)
+		_add_crystal(world_root, Vector3(x, 0, z), Color("#ff986c") if i % 2 == 0 else Color("#f5c17a"), 1.0 + float(i % 3) * 0.35)
+	_add_box_visual(world_root, "EmberAltar", Vector3(155, 0.42, -520), Vector3(11, 0.8, 9), Color("#554a4c"))
+	_add_crystal(world_root, Vector3(155, 0.85, -520), Color("#ff9468"), 2.2)
+
+	_add_region_gate(Vector3(0, 0, -66), "WHISPERING FOREST", Color("#9ce7c1"))
+	_add_region_gate(Vector3(78, 0, -167), "MOONLIT LAKE", Color("#8deaff"))
+	_add_region_gate(Vector3(-82, 0, -348), "FROSTFALL RIDGE", Color("#d7f2ff"))
+	_add_region_gate(Vector3(82, 0, -466), "EMBERFALL RUINS", Color("#ffc28a"))
+
+func _add_region_gate(pos: Vector3, title_text: String, tint: Color) -> void:
+	var gate := Node3D.new()
+	gate.position = pos
+	world_root.add_child(gate)
+	_add_box_visual(gate, "GateLeft", Vector3(-5.0, 3.1, 0), Vector3(0.75, 6.2, 0.75), Color("#536b73"))
+	_add_box_visual(gate, "GateRight", Vector3(5.0, 3.1, 0), Vector3(0.75, 6.2, 0.75), Color("#536b73"))
+	_add_box_visual(gate, "GateHeader", Vector3(0, 6.2, 0), Vector3(10.8, 0.65, 0.9), Color("#7d9493"))
+	_add_box_visual(gate, "GateGlow", Vector3(0, 5.75, -0.48), Vector3(3.5, 0.08, 0.08), tint)
+	var label := Label3D.new()
+	label.text = title_text
+	label.position = Vector3(0, 7.3, -0.1)
+	label.font_size = 42
+	label.pixel_size = 0.004
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = tint
+	gate.add_child(label)
 
 func _build_ancient_ruins() -> void:
 	var ruins := Node3D.new()
@@ -498,49 +591,71 @@ func _add_tree(pos: Vector3, size_value: float) -> void:
 	tree.position = pos
 	tree.scale = Vector3.ONE * size_value
 	world_root.add_child(tree)
+
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.18
-	trunk_mesh.bottom_radius = 0.29
-	trunk_mesh.height = 2.9
+	trunk_mesh.top_radius = 0.15
+	trunk_mesh.bottom_radius = 0.24
+	trunk_mesh.height = 3.1
 	trunk_mesh.radial_segments = 12
 	trunk.mesh = trunk_mesh
-	trunk.position.y = 1.45
-	trunk.material_override = _mat(Color("#70513e"))
+	trunk.position.y = 1.55
+	trunk.material_override = _mat(Color("#6b4b38"))
 	tree.add_child(trunk)
+
+	var trunk_body := StaticBody3D.new()
+	tree.add_child(trunk_body)
 	var trunk_collision := CollisionShape3D.new()
 	var trunk_shape := CylinderShape3D.new()
-	trunk_shape.radius = 0.28
-	trunk_shape.height = 2.9
+	trunk_shape.radius = 0.25
+	trunk_shape.height = 3.0
 	trunk_collision.shape = trunk_shape
-	trunk_collision.position.y = 1.45
-	var tree_body := StaticBody3D.new()
-	tree.add_child(tree_body)
-	tree_body.add_child(trunk_collision)
-	for i in 3:
-		var crown := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 1.0
-		sphere.height = 2.0
-		sphere.radial_segments = 16
-		sphere.rings = 10
-		crown.mesh = sphere
-		crown.scale = Vector3(0.82 - float(i) * 0.1, 0.9, 0.82 - float(i) * 0.1)
-		crown.position = Vector3(0, 2.8 + float(i) * 0.52, 0)
-		crown.material_override = _mat(Color("#4d8664") if i % 2 == 0 else Color("#659b6e"))
-		tree.add_child(crown)
+	trunk_collision.position.y = 1.5
+	trunk_body.add_child(trunk_collision)
+
+	var leaf_colors := [Color("#315f55"), Color("#3f795f"), Color("#4d896b")]
+	for tier in range(3):
+		var foliage := MeshInstance3D.new()
+		var foliage_mesh := CylinderMesh.new()
+		foliage_mesh.top_radius = 0.0
+		foliage_mesh.bottom_radius = 1.16 - float(tier) * 0.19
+		foliage_mesh.height = 2.05 - float(tier) * 0.1
+		foliage_mesh.radial_segments = 11
+		foliage.mesh = foliage_mesh
+		foliage.position = Vector3(0, 2.55 + float(tier) * 0.72, 0)
+		foliage.material_override = _mat(leaf_colors[tier])
+		tree.add_child(foliage)
+
+	var aether_leaf := MeshInstance3D.new()
+	var leaf_mesh := PrismMesh.new()
+	leaf_mesh.size = Vector3(0.13, 0.55, 0.12)
+	aether_leaf.mesh = leaf_mesh
+	aether_leaf.position = Vector3(0.38, 4.1, 0.0)
+	aether_leaf.material_override = _mat(Color("#77cbb3"))
+	tree.add_child(aether_leaf)
 
 func _add_mountain(pos: Vector3, height_value: float) -> void:
 	var mount := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.0
-	cone.bottom_radius = height_value * 0.55
+	cone.bottom_radius = height_value * 0.58
 	cone.height = height_value
-	cone.radial_segments = 7
+	cone.radial_segments = 12
 	mount.mesh = cone
 	mount.position = pos + Vector3(0, height_value * 0.5 - 1.0, 0)
-	mount.material_override = _mat(Color("#718f93"))
+	mount.material_override = _mat(Color("#718b91"))
 	world_root.add_child(mount)
+
+	var snow_cap := MeshInstance3D.new()
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = 0.0
+	cap_mesh.bottom_radius = height_value * 0.18
+	cap_mesh.height = height_value * 0.22
+	cap_mesh.radial_segments = 12
+	snow_cap.mesh = cap_mesh
+	snow_cap.position = pos + Vector3(0, height_value * 0.86 - 1.0, 0)
+	snow_cap.material_override = _mat(Color("#d8e8e5"))
+	world_root.add_child(snow_cap)
 
 func _add_rock(pos: Vector3, size_value: float) -> void:
 	var rock := MeshInstance3D.new()

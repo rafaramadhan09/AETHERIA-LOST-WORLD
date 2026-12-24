@@ -1,6 +1,8 @@
 extends Control
 class_name AetheriaHUD
 
+const GLYPH_SCRIPT := preload("res://scripts/action_glyph.gd")
+
 var player: Node
 var quest_text := "Temui penjaga desa untuk memulai petualangan."
 var defeated_count := 0
@@ -13,10 +15,8 @@ var _gold_label: Label
 var _weapon_label: Label
 var _message_label: Label
 var _joystick: AetheriaVirtualJoystick
-var _touch_start := Vector2.ZERO
 var _touch_index := -1
 var _look_tracking := false
-var _jump_button: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -31,53 +31,78 @@ func bind_player(target: Node) -> void:
 		player.action_message.connect(show_message)
 		refresh_stats()
 
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.075, 0.13, 0.88)
+	style.border_color = Color("#6e9db5")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	return style
+
 func _build_hud() -> void:
 	var top_panel := PanelContainer.new()
-	top_panel.position = Vector2(22, 20)
-	top_panel.custom_minimum_size = Vector2(350, 142)
-	top_panel.size = Vector2(350, 142)
+	top_panel.position = Vector2(18, 16)
+	top_panel.size = Vector2(330, 132)
+	top_panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(top_panel)
 	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 5)
+	top_box.add_theme_constant_override("separation", 3)
 	top_panel.add_child(top_box)
+
 	var title := Label.new()
-	title.text = "AETHERIA  |  LOST WORLD"
-	title.add_theme_font_size_override("font_size", 18)
+	title.text = "AETHERIA  /  LOST WORLD"
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", Color("#dff7ff"))
 	top_box.add_child(title)
+
 	_hp_label = Label.new()
 	_hp_label.text = "HP 100 / 100"
+	_hp_label.add_theme_font_size_override("font_size", 13)
 	top_box.add_child(_hp_label)
+
 	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(300, 14)
+	_hp_bar.custom_minimum_size = Vector2(295, 13)
 	_hp_bar.max_value = 100
 	_hp_bar.value = 100
 	_hp_bar.show_percentage = false
 	top_box.add_child(_hp_bar)
+
 	_level_label = Label.new()
 	_level_label.text = "LEVEL 1  |  EXP 0 / 100"
+	_level_label.add_theme_font_size_override("font_size", 12)
 	top_box.add_child(_level_label)
 	_gold_label = Label.new()
 	_gold_label.text = "GOLD 0"
+	_gold_label.add_theme_font_size_override("font_size", 12)
+	_gold_label.add_theme_color_override("font_color", Color("#f2d99b"))
 	top_box.add_child(_gold_label)
 
 	var quest_panel := PanelContainer.new()
 	quest_panel.anchor_left = 1.0
 	quest_panel.anchor_right = 1.0
-	quest_panel.offset_left = -360
-	quest_panel.offset_right = -20
-	quest_panel.offset_top = 20
-	quest_panel.offset_bottom = 126
+	quest_panel.offset_left = -326
+	quest_panel.offset_right = -18
+	quest_panel.offset_top = 16
+	quest_panel.offset_bottom = 116
+	quest_panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(quest_panel)
 	var quest_box := VBoxContainer.new()
+	quest_box.add_theme_constant_override("separation", 3)
 	quest_panel.add_child(quest_box)
 	var quest_title := Label.new()
-	quest_title.text = "MISI AKTIF"
+	quest_title.text = "✦  MISI AKTIF"
 	quest_title.add_theme_color_override("font_color", Color("#8de8ff"))
+	quest_title.add_theme_font_size_override("font_size", 14)
 	quest_box.add_child(quest_title)
 	_quest_label = Label.new()
 	_quest_label.text = quest_text
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quest_label.custom_minimum_size = Vector2(315, 58)
+	_quest_label.custom_minimum_size = Vector2(280, 57)
+	_quest_label.add_theme_font_size_override("font_size", 12)
 	quest_box.add_child(_quest_label)
 
 	_joystick = AetheriaVirtualJoystick.new()
@@ -85,10 +110,10 @@ func _build_hud() -> void:
 	_joystick.anchor_top = 1.0
 	_joystick.anchor_right = 0.0
 	_joystick.anchor_bottom = 1.0
-	_joystick.offset_left = 24
-	_joystick.offset_top = -190
-	_joystick.offset_right = 188
-	_joystick.offset_bottom = -26
+	_joystick.offset_left = 20
+	_joystick.offset_top = -186
+	_joystick.offset_right = 184
+	_joystick.offset_bottom = -22
 	add_child(_joystick)
 	_joystick.value_changed.connect(_on_joystick_changed)
 
@@ -98,61 +123,103 @@ func _build_hud() -> void:
 	action_box.anchor_top = 1.0
 	action_box.anchor_right = 1.0
 	action_box.anchor_bottom = 1.0
-	action_box.offset_left = -212
-	action_box.offset_top = -222
-	action_box.offset_right = -18
-	action_box.offset_bottom = -18
-	action_box.add_theme_constant_override("h_separation", 8)
-	action_box.add_theme_constant_override("v_separation", 8)
+	action_box.offset_left = -202
+	action_box.offset_top = -270
+	action_box.offset_right = -16
+	action_box.offset_bottom = -16
+	action_box.add_theme_constant_override("h_separation", 7)
+	action_box.add_theme_constant_override("v_separation", 7)
 	add_child(action_box)
-	_add_action_button(action_box, "SERANG", Callable(self, "_on_attack"), Color("#b74e55"))
-	_add_action_button(action_box, "GANTI KELAS", Callable(self, "_on_switch"), Color("#4f789e"))
-	_add_action_button(action_box, "AETHER", Callable(self, "_on_skill"), Color("#4b82bd"))
-	_add_action_button(action_box, "DODGE", Callable(self, "_on_dodge"), Color("#4b947e"))
-	_add_action_button(action_box, "LOMPAT", Callable(self, "_on_jump"), Color("#7f6aa5"))
-	_add_action_button(action_box, "INTERAKSI", Callable(self, "_on_interact"), Color("#b28a4f"))
+	_add_action_button(action_box, "SERANG", "attack", Callable(self, "_on_attack"), Color("#a94f59"))
+	_add_action_button(action_box, "TUKAR", "switch", Callable(self, "_on_switch"), Color("#4e7899"))
+	_add_action_button(action_box, "SKILL", "skill", Callable(self, "_on_skill"), Color("#4b83b5"))
+	_add_action_button(action_box, "DODGE", "dodge", Callable(self, "_on_dodge"), Color("#438a7d"))
+	_add_action_button(action_box, "LOMPAT", "jump", Callable(self, "_on_jump"), Color("#76649b"))
+	_add_action_button(action_box, "AKSI", "interact", Callable(self, "_on_interact"), Color("#987b4d"))
 
+	var weapon_panel := PanelContainer.new()
+	weapon_panel.anchor_left = 0.5
+	weapon_panel.anchor_right = 0.5
+	weapon_panel.anchor_top = 1.0
+	weapon_panel.anchor_bottom = 1.0
+	weapon_panel.offset_left = -90
+	weapon_panel.offset_right = 90
+	weapon_panel.offset_top = -48
+	weapon_panel.offset_bottom = -12
+	weapon_panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(weapon_panel)
 	_weapon_label = Label.new()
-	_weapon_label.anchor_left = 0.5
-	_weapon_label.anchor_right = 0.5
-	_weapon_label.anchor_top = 1.0
-	_weapon_label.anchor_bottom = 1.0
-	_weapon_label.offset_left = -72
-	_weapon_label.offset_right = 72
-	_weapon_label.offset_top = -55
-	_weapon_label.offset_bottom = -25
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_weapon_label.text = "KELAS: PEDANG"
-	add_child(_weapon_label)
+	_weapon_label.add_theme_font_size_override("font_size", 13)
+	weapon_panel.add_child(_weapon_label)
 
 	_message_label = Label.new()
 	_message_label.anchor_left = 0.5
 	_message_label.anchor_right = 0.5
 	_message_label.anchor_top = 0.5
 	_message_label.anchor_bottom = 0.5
-	_message_label.offset_left = -250
-	_message_label.offset_right = 250
-	_message_label.offset_top = 125
-	_message_label.offset_bottom = 165
+	_message_label.offset_left = -260
+	_message_label.offset_right = 260
+	_message_label.offset_top = 95
+	_message_label.offset_bottom = 145
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message_label.add_theme_font_size_override("font_size", 20)
+	_message_label.add_theme_font_size_override("font_size", 18)
 	_message_label.add_theme_color_override("font_color", Color("#fff0b0"))
 	add_child(_message_label)
 
-func _add_action_button(parent: Control, label_text: String, callback: Callable, tint: Color) -> void:
+func _add_action_button(parent: Control, label_text: String, glyph_name: String, callback: Callable, tint: Color) -> void:
 	var button := Button.new()
-	button.text = label_text
-	button.custom_minimum_size = Vector2(92, 58)
-	button.add_theme_font_size_override("font_size", 14)
+	button.custom_minimum_size = Vector2(89, 81)
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 12)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = tint.darkened(0.18)
-	normal.border_color = tint.lightened(0.25)
+	normal.bg_color = Color(tint.r * 0.30, tint.g * 0.30, tint.b * 0.30, 0.94)
+	normal.border_color = tint.lightened(0.28)
 	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(13)
+	normal.set_corner_radius_all(15)
+	normal.content_margin_left = 3
+	normal.content_margin_right = 3
+	normal.content_margin_top = 3
+	normal.content_margin_bottom = 3
 	button.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate()
+	hover.bg_color = tint.darkened(0.12)
+	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate()
-	pressed.bg_color = tint
+	pressed.bg_color = tint.lightened(0.1)
 	button.add_theme_stylebox_override("pressed", pressed)
+
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(overlay)
+
+	var glyph := Control.new()
+	glyph.set_script(GLYPH_SCRIPT)
+	glyph.set("glyph_name", glyph_name)
+	glyph.position = Vector2(25, 5)
+	glyph.size = Vector2(39, 38)
+	overlay.add_child(glyph)
+
+	var label := Label.new()
+	label.text = label_text
+	label.anchor_left = 0.0
+	label.anchor_right = 1.0
+	label.anchor_top = 1.0
+	label.anchor_bottom = 1.0
+	label.offset_left = 2
+	label.offset_right = -2
+	label.offset_top = -29
+	label.offset_bottom = -5
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_color_override("font_color", Color("#f6f8ff"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(label)
+
 	parent.add_child(button)
 	button.pressed.connect(callback)
 
@@ -231,9 +298,9 @@ func _input(event: InputEvent) -> void:
 	if not player:
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > get_viewport_rect().size.x * 0.48 and event.position.y < get_viewport_rect().size.y * 0.66:
+		# Keep the lower-right action cluster free for buttons.
+		if event.pressed and event.position.x > get_viewport_rect().size.x * 0.54 and event.position.y < get_viewport_rect().size.y * 0.56:
 			_touch_index = event.index
-			_touch_start = event.position
 			_look_tracking = true
 		elif not event.pressed and event.index == _touch_index:
 			_look_tracking = false

@@ -308,45 +308,80 @@ func _build_character_visual() -> void:
 	_visual_root = Node3D.new()
 	_visual_root.name = "CharacterVisual"
 	add_child(_visual_root)
-	_add_capsule(_visual_root, "Coat", Vector3(0, 0.98, 0), 0.32, 0.72, Color("#233b63"))
+
+	# Layered navy travel coat and fitted inner suit.
+	_add_capsule(_visual_root, "Coat", Vector3(0, 0.98, 0), 0.32, 0.72, Color("#203858"))
+	_add_box(_visual_root, "InnerChest", Vector3(0, 1.14, -0.055), Vector3(0.36, 0.42, 0.12), Color("#d7e4ef"))
+	_add_box(_visual_root, "CoatPanelL", Vector3(-0.19, 0.77, -0.045), Vector3(0.17, 0.65, 0.10), Color("#315b83"))
+	_add_box(_visual_root, "CoatPanelR", Vector3(0.19, 0.77, -0.045), Vector3(0.17, 0.65, 0.10), Color("#315b83"))
+	_add_box(_visual_root, "Cape", Vector3(0, 1.06, 0.20), Vector3(0.58, 0.95, 0.12), Color("#172942"))
+	_add_box(_visual_root, "CapeTrim", Vector3(0, 0.62, 0.125), Vector3(0.56, 0.055, 0.035), Color("#d7bd78"))
+
+	# Face, larger anime-readable eyes and layered fringe.
 	_add_sphere(_visual_root, "Neck", Vector3(0, 1.39, 0), Vector3(0.13, 0.12, 0.13), Color("#f0c8ad"))
 	_add_sphere(_visual_root, "Face", Vector3(0, 1.58, 0), Vector3(0.235, 0.27, 0.22), Color("#f4cfb5"))
-	_add_sphere(_visual_root, "HairBase", Vector3(0, 1.76, 0.025), Vector3(0.255, 0.16, 0.24), Color("#18253d"))
-	for i in range(5):
-		var fringe := _make_mesh_instance("HairFringe_%d" % i, _cone_mesh(0.075, 0.25), Color("#1a2e4b"))
-		fringe.position = Vector3(-0.16 + float(i) * 0.08, 1.68 + (0.03 if i % 2 == 0 else 0.0), -0.16)
-		fringe.rotation.x = 0.2
+	_add_sphere(_visual_root, "HairBase", Vector3(0, 1.77, 0.035), Vector3(0.265, 0.17, 0.25), Color("#121f36"))
+	for i in range(7):
+		var fringe := _make_mesh_instance("HairFringe_%d" % i, _cone_mesh(0.082, 0.30 + float(i % 3) * 0.05), Color("#172c4b"))
+		fringe.position = Vector3(-0.21 + float(i) * 0.07, 1.68 + (0.035 if i % 2 == 0 else -0.005), -0.16)
+		fringe.rotation = Vector3(0.18, 0, -0.15 + float(i) * 0.05)
 		_visual_root.add_child(fringe)
-	_add_sphere(_visual_root, "EyeL", Vector3(-0.085, 1.59, -0.197), Vector3(0.035, 0.025, 0.018), Color("#55d5ee"))
-	_add_sphere(_visual_root, "EyeR", Vector3(0.085, 1.59, -0.197), Vector3(0.035, 0.025, 0.018), Color("#55d5ee"))
-	_add_box(_visual_root, "Scarf", Vector3(0, 1.35, -0.03), Vector3(0.38, 0.11, 0.28), Color("#55b8d4"))
-	_add_capsule(_visual_root, "LegL", Vector3(-0.14, 0.42, 0), 0.105, 0.62, Color("#192a46"))
-	_add_capsule(_visual_root, "LegR", Vector3(0.14, 0.42, 0), 0.105, 0.62, Color("#192a46"))
+	for i in range(3):
+		var side_lock := _make_mesh_instance("SideHair_%d" % i, _cone_mesh(0.075, 0.38), Color("#1c3455"))
+		side_lock.position = Vector3(-0.22 if i % 2 == 0 else 0.22, 1.52 - float(i % 2) * 0.08, 0.035)
+		side_lock.rotation.z = -0.12 if i % 2 == 0 else 0.12
+		_visual_root.add_child(side_lock)
+
+	_add_sphere(_visual_root, "EyeWhiteL", Vector3(-0.085, 1.59, -0.197), Vector3(0.061, 0.052, 0.025), Color("#f7fbff"))
+	_add_sphere(_visual_root, "EyeWhiteR", Vector3(0.085, 1.59, -0.197), Vector3(0.061, 0.052, 0.025), Color("#f7fbff"))
+	_add_sphere(_visual_root, "EyeL", Vector3(-0.085, 1.59, -0.222), Vector3(0.030, 0.039, 0.018), Color("#37cbe8"))
+	_add_sphere(_visual_root, "EyeR", Vector3(0.085, 1.59, -0.222), Vector3(0.030, 0.039, 0.018), Color("#37cbe8"))
+	_add_sphere(_visual_root, "EyeSparkL", Vector3(-0.095, 1.608, -0.238), Vector3(0.010, 0.012, 0.008), Color("#ffffff"))
+	_add_sphere(_visual_root, "EyeSparkR", Vector3(0.075, 1.608, -0.238), Vector3(0.010, 0.012, 0.008), Color("#ffffff"))
+
+	# Scarf, gold fasteners, shoulder guards and fitted gloves.
+	_add_box(_visual_root, "Scarf", Vector3(0, 1.35, -0.03), Vector3(0.42, 0.12, 0.29), Color("#59b9d2"))
+	_add_sphere(_visual_root, "ScarfClasp", Vector3(0, 1.34, -0.19), Vector3(0.055, 0.055, 0.03), Color("#e8ca82"))
 	_left_arm = _add_capsule(_visual_root, "ArmL", Vector3(-0.37, 1.02, 0), 0.095, 0.52, Color("#e5edf4"))
 	_right_arm = _add_capsule(_visual_root, "ArmR", Vector3(0.37, 1.02, 0), 0.095, 0.52, Color("#e5edf4"))
-	_add_box(_visual_root, "Belt", Vector3(0, 0.72, -0.015), Vector3(0.48, 0.09, 0.39), Color("#d8b76b"))
+	_add_sphere(_visual_root, "ShoulderL", Vector3(-0.37, 1.25, 0), Vector3(0.16, 0.12, 0.16), Color("#b4cbd8"))
+	_add_sphere(_visual_root, "ShoulderR", Vector3(0.37, 1.25, 0), Vector3(0.16, 0.12, 0.16), Color("#b4cbd8"))
+	_add_sphere(_visual_root, "GloveL", Vector3(-0.39, 0.76, -0.01), Vector3(0.09, 0.10, 0.09), Color("#293f5b"))
+	_add_sphere(_visual_root, "GloveR", Vector3(0.39, 0.76, -0.01), Vector3(0.09, 0.10, 0.09), Color("#293f5b"))
+	_add_box(_visual_root, "Belt", Vector3(0, 0.72, -0.015), Vector3(0.49, 0.10, 0.40), Color("#d6b66d"))
+	_add_sphere(_visual_root, "BeltGem", Vector3(0, 0.73, -0.225), Vector3(0.065, 0.07, 0.025), Color("#62d8e8"))
+
+	# Tall boots and gold-edged greaves.
+	_left_leg = _add_capsule(_visual_root, "LegL", Vector3(-0.14, 0.42, 0), 0.105, 0.62, Color("#1b2c47"))
+	_right_leg = _add_capsule(_visual_root, "LegR", Vector3(0.14, 0.42, 0), 0.105, 0.62, Color("#1b2c47"))
+	_add_box(_visual_root, "BootL", Vector3(-0.14, 0.13, -0.035), Vector3(0.22, 0.20, 0.32), Color("#293d57"))
+	_add_box(_visual_root, "BootR", Vector3(0.14, 0.13, -0.035), Vector3(0.22, 0.20, 0.32), Color("#293d57"))
+
 	_sword_visual = Node3D.new()
 	_sword_visual.name = "Sword"
 	_visual_root.add_child(_sword_visual)
-	_add_box(_sword_visual, "Blade", Vector3(0.49, 0.9, -0.08), Vector3(0.09, 0.82, 0.055), Color("#8beaff"))
-	_add_box(_sword_visual, "Guard", Vector3(0.49, 0.51, -0.08), Vector3(0.26, 0.065, 0.09), Color("#f2d78c"))
-	_add_box(_sword_visual, "Grip", Vector3(0.49, 0.39, -0.08), Vector3(0.07, 0.22, 0.07), Color("#26354c"))
+	_add_box(_sword_visual, "Blade", Vector3(0.49, 0.9, -0.08), Vector3(0.09, 0.88, 0.055), Color("#a9f2ff"))
+	_add_box(_sword_visual, "BladeCore", Vector3(0.49, 0.9, -0.113), Vector3(0.025, 0.72, 0.018), Color("#e8fcff"))
+	_add_box(_sword_visual, "Guard", Vector3(0.49, 0.48, -0.08), Vector3(0.29, 0.075, 0.10), Color("#f1d28a"))
+	_add_box(_sword_visual, "Grip", Vector3(0.49, 0.35, -0.08), Vector3(0.075, 0.23, 0.075), Color("#26354c"))
+
 	_gun_visual = Node3D.new()
 	_gun_visual.name = "EnergyPistol"
 	_visual_root.add_child(_gun_visual)
 	_add_box(_gun_visual, "GunBody", Vector3(0.43, 1.0, -0.1), Vector3(0.14, 0.16, 0.34), Color("#273a5b"))
 	_add_box(_gun_visual, "GunGlow", Vector3(0.43, 1.08, -0.18), Vector3(0.08, 0.045, 0.2), Color("#5fe4ff"))
+
 	_staff_visual = Node3D.new()
 	_staff_visual.name = "AetherStaff"
 	_visual_root.add_child(_staff_visual)
 	_add_box(_staff_visual, "StaffWood", Vector3(-0.48, 1.0, 0.0), Vector3(0.075, 1.22, 0.075), Color("#6b4b3b"))
-	_add_box(_staff_visual, "StaffTrim", Vector3(-0.48, 1.56, 0.0), Vector3(0.13, 0.12, 0.13), Color("#d9c18a"))
-	var staff_orb := _add_sphere(_staff_visual, "AetherOrb", Vector3(-0.48, 1.72, 0.0), Vector3(0.12, 0.15, 0.12), Color("#73e8ff"))
+	_add_box(_staff_visual, "StaffTrim", Vector3(-0.48, 1.56, 0.0), Vector3(0.16, 0.13, 0.16), Color("#e8d08d"))
+	var staff_orb := _add_sphere(_staff_visual, "AetherOrb", Vector3(-0.48, 1.72, 0.0), Vector3(0.13, 0.16, 0.13), Color("#73e8ff"))
 	var orb_material := StandardMaterial3D.new()
 	orb_material.albedo_color = Color("#73e8ff")
 	orb_material.emission_enabled = true
-	orb_material.emission = Color("#37c9ee") * 1.6
-	orb_material.roughness = 0.16
+	orb_material.emission = Color("#37c9ee") * 1.9
+	orb_material.roughness = 0.12
 	staff_orb.material_override = orb_material
 
 func _animate_visual(delta: float, moving: bool) -> void:
@@ -370,8 +405,8 @@ func _add_sphere(parent: Node3D, node_name: String, pos: Vector3, scale_value: V
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
-	mesh.radial_segments = 12
-	mesh.rings = 6
+	mesh.radial_segments = 20
+	mesh.rings = 12
 	var instance := _make_mesh_instance(node_name, mesh, color)
 	instance.position = pos
 	instance.scale = scale_value * 2.0
@@ -386,7 +421,7 @@ func _add_capsule(parent: Node3D, node_name: String, pos: Vector3, radius_value:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius_value
 	mesh.height = height_value
-	mesh.radial_segments = 8
+	mesh.radial_segments = 14
 	var instance := _make_mesh_instance("Mesh", mesh, color)
 	pivot.add_child(instance)
 	return pivot
@@ -410,5 +445,6 @@ func _cone_mesh(radius_value: float, height_value: float) -> Mesh:
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.82
+	mat.roughness = 0.58
+	mat.metallic = 0.08
 	return mat

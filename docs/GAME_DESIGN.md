@@ -1,4 +1,4 @@
-# AETHERIA: LOST WORLD — Game Design v0.2
+# AETHERIA: LOST WORLD — Game Design v0.3
 
 ## High concept
 
@@ -8,7 +8,7 @@ A single-player, third-person anime action-adventure for Android. The world is e
 
 **Aren Veyr** — young male adventurer with dark blue-black hair, bright cyan eyes, a navy/white outfit, an energy sword, an energy pistol, and Aether abilities.
 
-The playable prototype uses procedural placeholder geometry. The final visual target is stylized anime 3D with a readable silhouette and optimized rig/mesh.
+The current playable prototype uses refined procedural geometry for an anime-inspired silhouette. The final visual target remains original hand-authored anime 3D with a proper rig, materials, hair/cloth rigs and polished animation; those production assets are not yet included.
 
 ## Class paths
 
@@ -38,7 +38,7 @@ The playable prototype uses procedural placeholder geometry. The final visual ta
 - Ruined Outpost: enemy base, ranged combat and infiltration missions.
 - Aether Ridge: higher-level enemies and a boss encounter.
 
-Only the village/forest prototype slice is represented in the current project; later regions are design targets, not implemented content.
+The v0.3.0 scene now includes scenic traversal regions for Whispering Forest, Moonlit Lake, Frostfall Ridge and Emberfall Ruins. Enemy quests, activities and progression in these distant regions remain future work.
 
 ## Progression
 
