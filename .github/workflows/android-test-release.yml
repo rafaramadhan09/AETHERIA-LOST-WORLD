@@ -43,6 +43,16 @@ jobs:
           ls -la "$HOME/.config/godot"
           grep -E 'export/android/(android_sdk_path|java_sdk_path|debug_keystore)' "$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres" || true
 
+      - name: Install Godot 4.8 Android SDK packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          command -v sdkmanager
+          set +o pipefail
+          yes | sdkmanager --licenses
+          set -o pipefail
+          sdkmanager "build-tools;36.1.0" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"
+
       - name: Import project and validate GDScript
         shell: bash
         run: |
