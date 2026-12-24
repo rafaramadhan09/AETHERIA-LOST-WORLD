@@ -19,4 +19,12 @@
 - [ ] Export/install on a real Android device; measure APK size, startup, FPS, thermals, and memory.
 
 ## Current test status
-The project has not yet passed a Godot runtime or Android device test in this environment. Do not treat the unchecked items as passed. The Android CI workflow is configured to import/validate the project and export a debug APK, but the latest GitHub Actions run reports failure with zero jobs returned by the GitHub API, so no compiler/export logs or APK artifact are currently available.
+
+Completed in GitHub Actions run [#14](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/actions/runs/51603006575):
+- [x] Godot 4.8 headless editor import and GDScript validation.
+- [x] Android debug APK export for armeabi-v7a and arm64-v8a.
+- [x] APK ZIP integrity check.
+- [x] APK size check: 55,535,638 bytes (about 53 MiB), below the 200 MiB target.
+- [x] APK and SHA-256 file uploaded to the public [v0.1.0 tester Release](https://github.com/rafaramadhan09/AETHERIA-LOST-WORLD/releases/tag/v0.1.0).
+
+Not yet verified on a physical Android device: main scene startup, touch controls, complete quest/combat loop, save/reload, FPS, memory, thermals, and long-session stability. The release is a debug-signed prototype APK; do not treat the unchecked device tests as passed or the prototype as a finished commercial game.
