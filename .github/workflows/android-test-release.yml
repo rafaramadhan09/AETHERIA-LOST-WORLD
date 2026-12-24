@@ -1,5 +1,10 @@
-name: Android test APK release
-on: push
+name: AETHERIA Android test APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 env:
   GODOT_VERSION: "4.8"
@@ -11,8 +16,9 @@ permissions:
 
 jobs:
   android-debug:
-    name: Export Android tester APK
+    name: Validate and export Android APK
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     container:
       image: barichello/godot-ci:4.8
     steps:
@@ -21,14 +27,14 @@ jobs:
         with:
           lfs: true
 
-      - name: Setup Godot Android export templates
+      - name: Setup Godot export templates
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mkdir -v -p ~/.config/
           mv /root/.config/godot ~/.config/godot
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
-      - name: Import project and check scripts
+      - name: Import project and validate GDScript
         run: godot --headless --verbose --editor --quit
 
       - name: Export Android debug APK
@@ -37,6 +43,7 @@ jobs:
           EXPORT_DIR="$(readlink -f build)"
           cd "$PROJECT_PATH"
           godot --headless --verbose --export-debug "Android" "$EXPORT_DIR/android/$EXPORT_NAME.apk"
+          test -s "$EXPORT_DIR/android/$EXPORT_NAME.apk"
 
       - name: Read game version
         id: version
